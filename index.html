@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>话剧团演出排练管理系统</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f5f7fa; color: #333; }
+.header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.header h1 { font-size: 24px; font-weight: 600; }
+.header p { opacity: 0.9; margin-top: 5px; font-size: 14px; }
+.container { max-width: 1400px; margin: 0 auto; padding: 20px 30px; }
+.tabs { display: flex; gap: 5px; margin-bottom: 20px; background: white; padding: 5px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); flex-wrap: wrap; }
+.tab { padding: 12px 24px; border: none; background: transparent; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 500; color: #666; transition: all 0.2s; }
+.tab:hover { background: #f0f2f5; }
+.tab.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.panel { display: none; background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.panel.active { display: block; }
+.form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+.form-group { flex: 1; min-width: 180px; }
+.form-group label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: #555; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; transition: border 0.2s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
+.btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+.btn-danger { background: #e74c3c; color: white; }
+.btn-danger:hover { background: #c0392b; }
+.btn-secondary { background: #95a5a6; color: white; }
+.btn-secondary:hover { background: #7f8c8d; }
+.section-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; color: #333; display: flex; align-items: center; gap: 10px; }
+.section-title::before { content: ''; width: 4px; height: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 2px; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+th { background: #f8f9fa; font-weight: 600; color: #555; }
+tr:hover { background: #f8f9fa; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.badge-主演 { background: #ffeaa7; color: #d68910; }
+.badge-配角 { background: #a8e6cf; color: #16a085; }
+.badge-龙套 { background: #dfe6e9; color: #636e72; }
+.badge-技术人员 { background: #fab1a0; color: #c0392b; }
+.badge-话剧 { background: #74b9ff; color: #2d3436; }
+.badge-音乐剧 { background: #fd79a8; color: #2d3436; }
+.badge-喜剧 { background: #ffeaa7; color: #d68910; }
+.badge-悲剧 { background: #636e72; color: white; }
+.badge-儿童剧 { background: #55efc4; color: #00b894; }
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; border: 1px solid #eee; border-radius: 8px; max-height: 150px; overflow-y: auto; }
+.checkbox-item { display: flex; align-items: center; gap: 5px; padding: 5px 10px; background: #f8f9fa; border-radius: 5px; }
+.checkbox-item input { width: auto; }
+.empty { text-align: center; padding: 40px; color: #999; }
+.attendance-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; }
+.attendance-rate { font-size: 48px; font-weight: 700; }
+.attendance-info { display: flex; justify-content: center; gap: 30px; margin-top: 15px; }
+.attendance-info div { text-align: center; }
+.attendance-info .num { font-size: 24px; font-weight: 600; }
+.attendance-info .label { font-size: 12px; opacity: 0.8; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { background: #e8f0fe; color: #1967d2; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+.divider { height: 1px; background: #eee; margin: 20px 0; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🎭 话剧团演出排练管理系统</h1>
+  <p>演员档案 · 剧目管理 · 排练记录 · 演出场次</p>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" data-tab="actors">演员档案</button>
+    <button class="tab" data-tab="plays">剧目管理</button>
+    <button class="tab" data-tab="rehearsals">排练记录</button>
+    <button class="tab" data-tab="performances">演出场次</button>
+    <button class="tab" data-tab="attendance">出勤率统计</button>
+  </div>
+
+  <div id="actors" class="panel active">
+    <div class="section-title">添加演员</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>艺名</label>
+        <input type="text" id="actor-stage" placeholder="艺名">
+      </div>
+      <div class="form-group">
+        <label>真实姓名</label>
+        <input type="text" id="actor-real" placeholder="真实姓名">
+      </div>
+      <div class="form-group">
+        <label>入团日期</label>
+        <input type="date" id="actor-date">
+      </div>
+      <div class="form-group">
+        <label>类型</label>
+        <select id="actor-type">
+          <option value="主演">主演</option>
+          <option value="配角">配角</option>
+          <option value="龙套">龙套</option>
+          <option value="技术人员">技术人员</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addActor()">添加演员</button>
+    
+    <div class="divider"></div>
+    <div class="section-title">演员列表</div>
+    <table id="actors-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>艺名</th>
+          <th>真实姓名</th>
+          <th>入团日期</th>
+          <th>类型</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="plays" class="panel">
+    <div class="section-title">添加剧目</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>剧名</label>
+        <input type="text" id="play-title" placeholder="剧名">
+      </div>
+      <div class="form-group">
+        <label>类型</label>
+        <select id="play-type">
+          <option value="话剧">话剧</option>
+          <option value="音乐剧">音乐剧</option>
+          <option value="喜剧">喜剧</option>
+          <option value="悲剧">悲剧</option>
+          <option value="儿童剧">儿童剧</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>编剧</label>
+        <input type="text" id="play-writer" placeholder="编剧">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex: 100%;">
+        <label>角色列表（多个角色用逗号分隔）</label>
+        <input type="text" id="play-characters" placeholder="例如：主角,配角甲,配角乙,路人">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addPlay()">添加剧目</button>
+    
+    <div class="divider"></div>
+    <div class="section-title">剧目列表</div>
+    <table id="plays-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>剧名</th>
+          <th>类型</th>
+          <th>编剧</th>
+          <th>角色</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="rehearsals" class="panel">
+    <div class="section-title">添加排练记录</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>剧目</label>
+        <select id="rehearsal-play"></select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="rehearsal-date">
+      </div>
+      <div class="form-group">
+        <label>时长（小时）</label>
+        <input type="number" id="rehearsal-duration" step="0.5" min="0.5" value="2">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex: 100%;">
+        <label>出席演员（勾选）</label>
+        <div class="checkbox-group" id="rehearsal-actors"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addRehearsal()">添加记录</button>
+    
+    <div class="divider"></div>
+    <div class="section-title">排练记录列表</div>
+    <table id="rehearsals-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>剧目</th>
+          <th>日期</th>
+          <th>时长</th>
+          <th>出席人数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="performances" class="panel">
+    <div class="section-title">添加演出场次</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>剧目</label>
+        <select id="performance-play"></select>
+      </div>
+      <div class="form-group">
+        <label>演出日期</label>
+        <input type="date" id="performance-date">
+      </div>
+      <div class="form-group">
+        <label>场馆</label>
+        <input type="text" id="performance-venue" placeholder="场馆名称">
+      </div>
+      <div class="form-group">
+        <label>票房（分）</label>
+        <input type="number" id="performance-box" min="0" value="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex: 100%;">
+        <label>参演演员（勾选）</label>
+        <div class="checkbox-group" id="performance-actors"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addPerformance()">添加场次</button>
+    
+    <div class="divider"></div>
+    <div class="section-title">演出场次列表</div>
+    <table id="performances-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>剧目</th>
+          <th>日期</th>
+          <th>场馆</th>
+          <th>票房</th>
+          <th>参演人数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="attendance" class="panel">
+    <div class="section-title">出勤率查询</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>选择演员</label>
+        <select id="attendance-actor"></select>
+      </div>
+      <div class="form-group" style="display: flex; align-items: flex-end;">
+        <button class="btn btn-primary" onclick="queryAttendance()">查询出勤率</button>
+      </div>
+    </div>
+    
+    <div id="attendance-result" style="margin-top: 20px;"></div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:6219/api';
+let actors = [];
+let plays = [];
+
+function $(id) { return document.getElementById(id); }
+
+function request(url, method, data) {
+  const options = { method, headers: { 'Content-Type': 'application/json' } };
+  if (data) options.body = JSON.stringify(data);
+  return fetch(API + url, options).then(r => {
+    if (!r.ok) throw new Error('请求失败');
+    return r.json();
+  });
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+  document.getElementById(tabName).classList.add('active');
+  
+  if (tabName === 'rehearsals' || tabName === 'performances') {
+    loadActors();
+    loadPlays();
+  }
+  if (tabName === 'attendance') {
+    loadAttendanceActors();
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+async function addActor() {
+  const stageName = $('actor-stage').value.trim();
+  const realName = $('actor-real').value.trim();
+  const joinDate = $('actor-date').value;
+  const type = $('actor-type').value;
+  
+  if (!stageName || !realName || !joinDate) {
+    alert('请填写完整信息');
+    return;
+  }
+  
+  try {
+    await request('/actors', 'POST', { stage_name: stageName, real_name: realName, join_date: joinDate, type });
+    $('actor-stage').value = '';
+    $('actor-real').value = '';
+    $('actor-date').value = '';
+    loadActors();
+  } catch (e) {
+    alert('添加失败');
+  }
+}
+
+async function deleteActor(id) {
+  if (!confirm('确定删除该演员吗？')) return;
+  try {
+    await request('/actors/' + id, 'DELETE');
+    loadActors();
+  } catch (e) {
+    alert('删除失败');
+  }
+}
+
+async function loadActors() {
+  try {
+    actors = await request('/actors', 'GET');
+    renderActorsTable();
+    renderActorCheckboxes('rehearsal-actors');
+    renderActorCheckboxes('performance-actors');
+  } catch (e) {}
+}
+
+function renderActorsTable() {
+  const tbody = document.querySelector('#actors-table tbody');
+  if (actors.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无演员数据</td></tr>';
+    return;
+  }
+  tbody.innerHTML = actors.map(a => `
+    <tr>
+      <td>${a.id}</td>
+      <td>${a.stage_name}</td>
+      <td>${a.real_name}</td>
+      <td>${a.join_date}</td>
+      <td><span class="badge badge-${a.type}">${a.type}</span></td>
+      <td><button class="btn btn-danger" onclick="deleteActor(${a.id})">删除</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderActorCheckboxes(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (actors.length === 0) {
+    container.innerHTML = '<span style="color:#999;">暂无演员，请先添加演员</span>';
+    return;
+  }
+  container.innerHTML = actors.map(a => `
+    <label class="checkbox-item">
+      <input type="checkbox" value="${a.id}"> ${a.stage_name} (${a.type})
+    </label>
+  `).join('');
+}
+
+function getCheckedValues(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return [];
+  return Array.from(container.querySelectorAll('input:checked')).map(cb => parseInt(cb.value));
+}
+
+async function addPlay() {
+  const title = $('play-title').value.trim();
+  const type = $('play-type').value;
+  const writer = $('play-writer').value.trim();
+  const charactersStr = $('play-characters').value.trim();
+  
+  if (!title || !writer) {
+    alert('请填写完整信息');
+    return;
+  }
+  
+  const characters = charactersStr ? charactersStr.split(/[,，]/).map(s => s.trim()).filter(s => s) : [];
+  
+  try {
+    await request('/plays', 'POST', { title, type, writer, characters });
+    $('play-title').value = '';
+    $('play-writer').value = '';
+    $('play-characters').value = '';
+    loadPlays();
+  } catch (e) {
+    alert('添加失败');
+  }
+}
+
+async function deletePlay(id) {
+  if (!confirm('确定删除该剧目吗？')) return;
+  try {
+    await request('/plays/' + id, 'DELETE');
+    loadPlays();
+  } catch (e) {
+    alert('删除失败');
+  }
+}
+
+async function loadPlays() {
+  try {
+    plays = await request('/plays', 'GET');
+    renderPlaysTable();
+    renderPlaySelect('rehearsal-play');
+    renderPlaySelect('performance-play');
+  } catch (e) {}
+}
+
+function renderPlaysTable() {
+  const tbody = document.querySelector('#plays-table tbody');
+  if (plays.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无剧目数据</td></tr>';
+    return;
+  }
+  tbody.innerHTML = plays.map(p => `
+    <tr>
+      <td>${p.id}</td>
+      <td>${p.title}</td>
+      <td><span class="badge badge-${p.type}">${p.type}</span></td>
+      <td>${p.writer}</td>
+      <td><div class="tags">${p.characters.map(c => `<span class="tag">${c}</span>`).join('')}</div></td>
+      <td><button class="btn btn-danger" onclick="deletePlay(${p.id})">删除</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderPlaySelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  if (plays.length === 0) {
+    select.innerHTML = '<option value="">暂无剧目，请先添加剧目</option>';
+    return;
+  }
+  select.innerHTML = plays.map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+}
+
+async function addRehearsal() {
+  const playId = parseInt($('rehearsal-play').value);
+  const date = $('rehearsal-date').value;
+  const duration = parseFloat($('rehearsal-duration').value);
+  const attendees = getCheckedValues('rehearsal-actors');
+  
+  if (!playId || !date || !duration) {
+    alert('请填写完整信息');
+    return;
+  }
+  
+  try {
+    await request('/rehearsals', 'POST', { play_id: playId, date, duration, attendees });
+    $('rehearsal-duration').value = '2';
+    document.querySelectorAll('#rehearsal-actors input').forEach(cb => cb.checked = false);
+    loadRehearsals();
+  } catch (e) {
+    alert('添加失败');
+  }
+}
+
+async function deleteRehearsal(id) {
+  if (!confirm('确定删除该排练记录吗？')) return;
+  try {
+    await request('/rehearsals/' + id, 'DELETE');
+    loadRehearsals();
+  } catch (e) {
+    alert('删除失败');
+  }
+}
+
+async function loadRehearsals() {
+  try {
+    const rehearsals = await request('/rehearsals', 'GET');
+    const tbody = document.querySelector('#rehearsals-table tbody');
+    if (rehearsals.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无排练记录</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rehearsals.map(r => `
+      <tr>
+        <td>${r.id}</td>
+        <td>${r.play_title || '未知'}</td>
+        <td>${r.date}</td>
+        <td>${r.duration}小时</td>
+        <td>${r.attendees.length}人</td>
+        <td><button class="btn btn-danger" onclick="deleteRehearsal(${r.id})">删除</button></td>
+      </tr>
+    `).join('');
+  } catch (e) {}
+}
+
+async function addPerformance() {
+  const playId = parseInt($('performance-play').value);
+  const date = $('performance-date').value;
+  const venue = $('performance-venue').value.trim();
+  const boxOffice = parseInt($('performance-box').value) || 0;
+  const cast = getCheckedValues('performance-actors');
+  
+  if (!playId || !date || !venue) {
+    alert('请填写完整信息');
+    return;
+  }
+  
+  try {
+    await request('/performances', 'POST', { play_id: playId, date, venue, box_office: boxOffice, cast });
+    $('performance-venue').value = '';
+    $('performance-box').value = '0';
+    document.querySelectorAll('#performance-actors input').forEach(cb => cb.checked = false);
+    loadPerformances();
+  } catch (e) {
+    alert('添加失败');
+  }
+}
+
+async function deletePerformance(id) {
+  if (!confirm('确定删除该演出场次吗？')) return;
+  try {
+    await request('/performances/' + id, 'DELETE');
+    loadPerformances();
+  } catch (e) {
+    alert('删除失败');
+  }
+}
+
+async function loadPerformances() {
+  try {
+    const performances = await request('/performances', 'GET');
+    const tbody = document.querySelector('#performances-table tbody');
+    if (performances.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无演出场次</td></tr>';
+      return;
+    }
+    tbody.innerHTML = performances.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.play_title || '未知'}</td>
+        <td>${p.date}</td>
+        <td>${p.venue}</td>
+        <td>${(p.box_office / 100).toFixed(2)}元</td>
+        <td>${p.cast.length}人</td>
+        <td><button class="btn btn-danger" onclick="deletePerformance(${p.id})">删除</button></td>
+      </tr>
+    `).join('');
+  } catch (e) {}
+}
+
+async function loadAttendanceActors() {
+  try {
+    const data = await request('/actors', 'GET');
+    const select = $('attendance-actor');
+    if (data.length === 0) {
+      select.innerHTML = '<option value="">暂无演员</option>';
+      return;
+    }
+    select.innerHTML = data.map(a => `<option value="${a.id}">${a.stage_name} (${a.type})</option>`).join('');
+  } catch (e) {}
+}
+
+async function queryAttendance() {
+  const actorId = $('attendance-actor').value;
+  if (!actorId) {
+    alert('请选择演员');
+    return;
+  }
+  
+  try {
+    const data = await request('/attendance?actor_id=' + actorId, 'GET');
+    if (data.message) {
+      $('attendance-result').innerHTML = `
+        <div class="attendance-card">
+          <div style="font-size: 18px; margin-bottom: 15px; opacity: 0.9;">${data.actor_name} 的排练出勤率</div>
+          <div style="font-size: 24px;">${data.message}</div>
+        </div>
+      `;
+    } else {
+      $('attendance-result').innerHTML = `
+        <div class="attendance-card">
+          <div style="font-size: 18px; margin-bottom: 10px; opacity: 0.9;">${data.actor_name} 的排练出勤率</div>
+          <div class="attendance-rate">${data.rate.toFixed(1)}%</div>
+          <div class="attendance-info">
+            <div>
+              <div class="num">${data.total}</div>
+              <div class="label">总排练次数</div>
+            </div>
+            <div>
+              <div class="num">${data.present}</div>
+              <div class="label">出席次数</div>
+            </div>
+            <div>
+              <div class="num">${data.total - data.present}</div>
+              <div class="label">缺席次数</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  } catch (e) {
+    alert('查询失败');
+  }
+}
+
+window.onload = function() {
+  loadActors();
+  loadPlays();
+  loadRehearsals();
+  loadPerformances();
+  loadAttendanceActors();
+  
+  const today = new Date().toISOString().split('T')[0];
+  $('actor-date').value = today;
+  $('rehearsal-date').value = today;
+  $('performance-date').value = today;
+};
+</script>
+</body>
+</html>
